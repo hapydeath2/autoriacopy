@@ -1,0 +1,269 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Каталог{% endblock %}
+
+{% block content %}
+
+<div class="advanced-filter">
+    <div class="filter-tabs">
+        <button class="tab-btn active" data-tab="all">Все</button>
+        <button class="tab-btn" data-tab="new">Новые</button>
+        <button class="tab-btn" data-tab="used">С пробегом</button>
+    </div>
+
+    <form method="GET" class="filter-form">
+        <div class="filter-row">
+            <div class="filter-group">
+                <label>Тип транспорта</label>
+                <select name="transport_type">
+                    <option value="">Все типы</option>
+                    <option value="car">Легковой</option>
+                    <option value="truck">Грузовой</option>
+                    <option value="motorcycle">Мотоцикл</option>
+                    <option value="bus">Автобус</option>
+                    <option value="special">Спецтехника</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Марка</label>
+                <input type="text" name="brand" placeholder="Введите марку" value="{{ request.GET.brand }}">
+            </div>
+
+            <div class="filter-group">
+                <label>Год выпуска</label>
+                <div class="year-range">
+                    <input type="number" name="year_from" placeholder="От" value="{{ request.GET.year_from }}">
+                    <span>-</span>
+                    <input type="number" name="year_to" placeholder="До" value="{{ request.GET.year_to }}">
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-row">
+            <div class="filter-group">
+                <label>Цена, $</label>
+                <div class="price-range">
+                    <input type="number" name="price_from" placeholder="От" value="{{ request.GET.price_from }}">
+                    <span>-</span>
+                    <input type="number" name="price_to" placeholder="До" value="{{ request.GET.price_to }}">
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label>Пробег, км</label>
+                <input type="number" name="max_mileage" placeholder="До" value="{{ request.GET.max_mileage }}">
+            </div>
+
+            <div class="filter-group">
+                <label>Регион</label>
+                <select name="region">
+                    <option value="">Все регионы</option>
+                    <option value="Киев">Киев</option>
+                    <option value="Харьков">Харьков</option>
+                    <option value="Одесса">Одесса</option>
+                    <option value="Днепр">Днепр</option>
+                    <option value="Львов">Львов</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="filter-row">
+            <div class="filter-group">
+                <label>Топливо</label>
+                <select name="fuel">
+                    <option value="">Любое</option>
+                    <option value="Бензин">Бензин</option>
+                    <option value="Дизель">Дизель</option>
+                    <option value="Газ">Газ</option>
+                    <option value="Электро">Электро</option>
+                    <option value="Гибрид">Гибрид</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Коробка передач</label>
+                <select name="transmission">
+                    <option value="">Любая</option>
+                    <option value="Механика">Механика</option>
+                    <option value="Автомат">Автомат</option>
+                    <option value="Робот">Робот</option>
+                    <option value="Вариатор">Вариатор</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>&nbsp;</label>
+                <button type="submit" class="search-btn">Поиск</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<h1>Каталог автомобилей</h1>
+
+<div class="grid">
+    {% for car in cars %}
+    <div class="card" onclick="location.href='{% url 'car_detail' car.id %}'" style="cursor: pointer;">
+        <div style="position: relative;">
+            <img src="{{ car.image_url|default:'https://res.cloudinary.com/dsypf2bkk/image/upload/v1775383495/audi_a6__628429177fx_dzjua1.webp' }}" alt="{{ car.brand }} {{ car.model }}">
+            <span class="wishlist-heart" data-car-id="{{ car.id }}" style="position: absolute; top: 10px; right: 10px; font-size: 20px; cursor: pointer; z-index: 10;">🤍</span>
+            {% if car.condition == 'new' %}
+            <span class="new-badge" style="position: absolute; top: 10px; left: 10px; background: #22c55e; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">НОВЫЙ</span>
+            {% endif %}
+        </div>
+        <h3>{{ car.brand }} {{ car.model }}</h3>
+        <p class="price">{{ car.price }}$</p>
+        <p>Год: {{ car.year }}</p>
+        <p>Пробег: {{ car.mileage }} км</p>
+        <p>Топливо: {{ car.fuel }}</p>
+        <p>Коробка: {{ car.transmission }}</p>
+        {% if car.region %}
+        <p>Регион: {{ car.region }}</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof updateHeaderHeart === 'function') {
+        updateHeaderHeart();
+    }
+
+    initializeWishlistHearts();
+
+    const tabs = document.querySelectorAll('.tab-btn');
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', function(event) {
+            event.preventDefault();
+            tabs.forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+
+            const condition = this.dataset.tab;
+            const form = document.querySelector('.filter-form');
+
+            if (condition !== 'all') {
+                let conditionInput = form.querySelector('input[name="condition"]');
+                if (!conditionInput) {
+                    conditionInput = document.createElement('input');
+                    conditionInput.type = 'hidden';
+                    conditionInput.name = 'condition';
+                    form.appendChild(conditionInput);
+                }
+                conditionInput.value = condition;
+            } else {
+                const conditionInput = form.querySelector('input[name="condition"]');
+                if (conditionInput) {
+                    conditionInput.remove();
+                }
+            }
+
+            applyFilter(event);
+        });
+    });
+
+    function applyFilter() {
+        const form = document.querySelector('.filter-form');
+        const formData = new FormData(form);
+        const params = new URLSearchParams(formData);
+
+        const newUrl = window.location.pathname + '?' + params.toString();
+        window.history.pushState({}, '', newUrl);
+
+        fetch(window.location.pathname + '?' + params.toString(), {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+            .then(response => response.text())
+            .then(html => {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newGrid = doc.querySelector('.grid');
+                const currentGrid = document.querySelector('.grid');
+                
+                if (newGrid && currentGrid) {
+                    currentGrid.innerHTML = newGrid.innerHTML;
+
+                    initializeWishlistHearts();
+                }
+            })
+            .catch(error => {
+                console.error('Error applying filter:', error);
+            });
+    }
+
+    function initializeWishlistHearts() {
+        const hearts = document.querySelectorAll('.wishlist-heart');
+        const isAuthenticated = {{ user.is_authenticated|yesno:"true,false" }};
+
+        {% if user.is_authenticated %}
+            fetch('/api/user-wishlist/')
+                .then(response => response.json())
+                .then(data => {
+                    hearts.forEach(heart => {
+                        const carId = heart.dataset.carId;
+                        if (data.wishlist.includes(parseInt(carId))) {
+                            heart.textContent = '❤️';
+                        } else {
+                            heart.textContent = '🤍';
+                        }
+                    });
+                });
+        {% else %}
+            const wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+            hearts.forEach(heart => {
+                const carId = heart.dataset.carId;
+                if (wishlist.includes(carId)) {
+                    heart.textContent = '❤️';
+                } else {
+                    heart.textContent = '🤍';
+                }
+            });
+        {% endif %}
+
+        hearts.forEach(heart => {
+            heart.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const carId = this.dataset.carId;
+
+                if (isAuthenticated) {
+                    fetch(`/wishlist/toggle/${carId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': getCookie('csrftoken'),
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({})
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'added') {
+                            this.textContent = '❤️';
+                        } else if (data.status === 'removed') {
+                            this.textContent = '🤍';
+                        }
+                        if (typeof updateHeaderHeart === 'function') {
+                            updateHeaderHeart();
+                        }
+                    });
+                } else {
+                    if (confirm('Для добавления в избранное необходимо войти в аккаунт. Перейти на страницу входа?')) {
+                        window.location.href = '/login/';
+                    }
+                }
+            });
+        });
+    }
+});
+
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+}
+</script>
+
+{% endblock %}

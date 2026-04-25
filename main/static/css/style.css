@@ -1,0 +1,174 @@
+/* Общие стили страницы */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #ffffff; /* белый фон */
+    color: #000000;      /* черный текст */
+}
+
+header {
+    background: #ffffff;
+    padding: 15px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #000000;
+}
+
+a {
+    color: #000000;
+    text-decoration: none;
+    margin-right: 20px;
+}
+
+a:hover {
+    color: #38bdf8;
+}
+
+.container {
+    padding: 40px;
+}
+
+/* Сетка карточек */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto; /* центрируем сетку */
+    padding: 20px 0;
+}
+
+/* Карточка */
+.card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    text-align: center;
+    padding: 10px;
+    max-width: 220px;   /* ограничиваем ширину карточки */
+    margin: 0 auto;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+/* Наведение на карточку */
+.card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* Картинка */
+.card img {
+    width: 100%;       /* картинка занимает всю ширину карточки */
+    height: auto;      /* сохраняем пропорции */
+    max-height: 150px; /* ограничиваем высоту */
+    object-fit: cover; /* чтобы картинка не растягивалась криво */
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+/* Название авто */
+.card h3 {
+    font-size: 14px;
+    margin: 5px 0;
+}
+
+/* Цена */
+.price {
+    font-size: 16px;
+    font-weight: bold;
+    color: #2563eb;
+    margin-bottom: 8px;
+}
+
+/* Кнопка Подробнее */
+.card button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.card button:hover {
+    background: #1d4ed8;
+}
+
+/* Фильтр сверху */
+.filter {
+    background: #f1f5f9;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+input, select {
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    margin-right: 10px;
+}
+
+button[type="submit"] {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button[type="submit"]:hover {
+    background: #1d4ed8;
+}
+
+/* Детальная карточка автомобиля */
+.card-detail {
+    max-width: 400px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 15px;
+    margin: 20px auto;
+    text-align: center;
+}
+
+.card-detail img {
+    width: 100%;
+    height: auto;
+    max-height: 250px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.card-detail h2 {
+    margin: 10px 0;
+    font-size: 20px;
+}
+
+.card-detail p {
+    margin: 5px 0;
+}
+
+.card-detail .price {
+    font-weight: bold;
+    color: #2563eb;
+    font-size: 18px;
+}
+
+.card-detail button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.card-detail button:hover {
+    background: #1d4ed8;
+}

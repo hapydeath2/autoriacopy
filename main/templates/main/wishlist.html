@@ -1,0 +1,15 @@
+{% extends 'main/base.html' %}
+{% block title %}Вишлист{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Ваш список желаемого</h1>
+    
+    {% if user.is_authenticated %}
+        <p>Здесь будут отображаться автомобили, которые вы добавили в вишлист.</p>
+        <p><a href="{% url 'home' %}">← Вернуться к списку автомобилей</a></p>
+    {% else %}
+        <p>Чтобы добавлять автомобили в вишлист, вам нужно <a href="{% url 'login' %}">войти в аккаунт</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

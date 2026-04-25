@@ -1,0 +1,209 @@
+<div class="advanced-filter">
+    <div class="filter-tabs">
+        <button class="tab-btn active" data-tab="all">Все</button>
+        <button class="tab-btn" data-tab="new">Новые</button>
+        <button class="tab-btn" data-tab="used">С пробегом</button>
+    </div>
+    
+    <form method="GET" class="filter-form">
+        <div class="filter-row">
+            <div class="filter-group">
+                <label>Тип транспорта</label>
+                <select name="transport_type">
+                    <option value="">Все типы</option>
+                    <option value="car">Легковой</option>
+                    <option value="truck">Грузовой</option>
+                    <option value="motorcycle">Мотоцикл</option>
+                    <option value="bus">Автобус</option>
+                    <option value="special">Спецтехника</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>Марка</label>
+                <input type="text" name="brand" placeholder="Введите марку" value="{{ request.GET.brand }}">
+            </div>
+            
+            <div class="filter-group">
+                <label>Год выпуска</label>
+                <div class="year-range">
+                    <input type="number" name="year_from" placeholder="От" value="{{ request.GET.year_from }}">
+                    <span>-</span>
+                    <input type="number" name="year_to" placeholder="До" value="{{ request.GET.year_to }}">
+                </div>
+            </div>
+        </div>
+        
+        <div class="filter-row">
+            <div class="filter-group">
+                <label>Цена, $</label>
+                <div class="price-range">
+                    <input type="number" name="price_from" placeholder="От" value="{{ request.GET.price_from }}">
+                    <span>-</span>
+                    <input type="number" name="price_to" placeholder="До" value="{{ request.GET.price_to }}">
+                </div>
+            </div>
+            
+            <div class="filter-group">
+                <label>Пробег, км</label>
+                <input type="number" name="max_mileage" placeholder="До" value="{{ request.GET.max_mileage }}">
+            </div>
+            
+            <div class="filter-group">
+                <label>Регион</label>
+                <select name="region">
+                    <option value="">Все регионы</option>
+                    <option value="Киев">Киев</option>
+                    <option value="Харьков">Харьков</option>
+                    <option value="Одесса">Одесса</option>
+                    <option value="Днепр">Днепр</option>
+                    <option value="Львов">Львов</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="filter-row">
+            <div class="filter-group">
+                <label>Топливо</label>
+                <select name="fuel">
+                    <option value="">Любое</option>
+                    <option value="Бензин">Бензин</option>
+                    <option value="Дизель">Дизель</option>
+                    <option value="Газ">Газ</option>
+                    <option value="Электро">Электро</option>
+                    <option value="Гибрид">Гибрид</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>Коробка передач</label>
+                <select name="transmission">
+                    <option value="">Любая</option>
+                    <option value="Механика">Механика</option>
+                    <option value="Автомат">Автомат</option>
+                    <option value="Робот">Робот</option>
+                    <option value="Вариатор">Вариатор</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>&nbsp;</label>
+                <button type="submit" class="search-btn">Поиск</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<style>
+.advanced-filter {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.filter-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.tab-btn {
+    padding: 8px 16px;
+    border: 1px solid #ddd;
+    background: white;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.tab-btn.active {
+    background: #2563eb;
+    color: white;
+    border-color: #2563eb;
+}
+
+.filter-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    flex: 1;
+    min-width: 200px;
+}
+
+.filter-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+}
+
+.filter-group input,
+.filter-group select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.year-range,
+.price-range {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.year-range input,
+.price-range input {
+    flex: 1;
+}
+
+.search-btn {
+    background: #22c55e;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.search-btn:hover {
+    background: #16a34a;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tabs = document.querySelectorAll('.tab-btn');
+    
+    tabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            tabs.forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Set condition filter
+            const condition = this.dataset.tab;
+            const form = document.querySelector('.filter-form');
+            
+            if (condition !== 'all') {
+                let conditionInput = form.querySelector('input[name="condition"]');
+                if (!conditionInput) {
+                    conditionInput = document.createElement('input');
+                    conditionInput.type = 'hidden';
+                    conditionInput.name = 'condition';
+                    form.appendChild(conditionInput);
+                }
+                conditionInput.value = condition;
+            } else {
+                const conditionInput = form.querySelector('input[name="condition"]');
+                if (conditionInput) {
+                    conditionInput.remove();
+                }
+            }
+        });
+    });
+});
+</script>
